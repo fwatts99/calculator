@@ -7,12 +7,15 @@ let secondOperand = null;
 let displayValue = '0';
 let isResultShown = false;
 
+let shouldResetDisplay = false; // next digit should replace the screen (after an operator or result)
+
 //---- Dom cache ----
 
 const display = document.querySelector('.display');
 const digitButtons = document.querySelectorAll('.digit');
 const clearButton = document.querySelector(".clear");
 const operatorButtons = document.querySelectorAll(".operator");
+const equalsButton = document.querySelector(".equals");
 
 
 // --- Basic Math Operations ---
@@ -35,9 +38,11 @@ const operate = (operator, a, b) => {
     case "+":
       return add(a, b);
     case "-":
+    case "−":
       return subtract(a, b);
     case "*":
     case "x":
+    case "X":
       return multiply(a, b);
     case "/":
     case "÷":
@@ -46,6 +51,16 @@ const operate = (operator, a, b) => {
       return 'ERR_OP'; // Error: Unknown operator
   }
 };
+
+// --- format numbers
+
+function formatNumber(n) {
+    if (!Number.isFinite(n)) return "Nope 🤨";  // guard inf/NaN
+    // 12 significant digits, then strip trailing zeros and dot
+    const s = n.toPrecision(12);
+    const trimmed = s.replace(/\.?0+($|e)/, '$1');
+    return trimmed.length > 14 ? trimmed.slice(0, 14) : trimmed;
+}
 
 // --- Display updater ---
 
@@ -59,10 +74,11 @@ digitButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
         const digit = btn.dataset.digit ?? btn.textContent.trim();
 
-        if (isResultShown) {
-            // Start new calculation after result is shown
+        if (isResultShown || shouldResetDisplay) {
+            // Start a fresh number after showing a result or after an operator
             displayValue = digit;
             isResultShown = false;
+            shouldResetDisplay = false;
         } else if (displayValue === '0') {
             // Replace initial zero
             displayValue = digit;
@@ -83,6 +99,7 @@ clearButton.addEventListener("click", () => {
     firstOperand = null;
     currentOperator = null;
     isResultShown = false;
+    shouldResetDisplay = false;
 
     // Update screen
     updateDisplay();
@@ -94,17 +111,79 @@ operatorButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
         const op = btn.dataset.op ?? btn.textContent.trim();
 
-        if (firstOperand === null) {
-            // Store the first number
-            firstOperand = Number(displayValue);
+        // consecutive operator presses: just swap operator, don't compute
+        if (currentOperator && shouldResetDisplay) {
+            currentOperator = op;
+            return;
         }
 
-        // Save the chosen operator
+        if (firstOperand === null) {
+            // First time choosing an operator: stash the first number
+            firstOperand = Number(displayValue);
+            currentOperator = op;
+            shouldResetDisplay = true;  // next digit replaces
+            isResultShown = false;
+            return;
+        }
+
+        // If we already have first + operator and the user typed a second number, compute immediately (chained operation)
+        if (!shouldResetDisplay && currentOperator != null) {
+            const secondOperand = Number(displayValue);
+            const result = operate(currentOperator, firstOperand, secondOperand);
+
+            if (result === "ERR") {
+                displayValue = "Nope 🤨";
+                firstOperand = null;    // carry forward
+                currentOperator = null; // store the new operator
+                isResultShown = true;   // next digit should replace
+                shouldResetDisplay = true;
+            } else if (result === "ERR_OP") {
+                displayValue = "Op?";
+                firstOperand = null;
+                currentOperator = null;
+                isResultShown = true;
+                shouldResetDisplay = true;
+            } else {
+                displayValue = formatNumber(result); // <-- show it
+                firstOperand = result;               // <-- carry forward
+                currentOperator = op;                // <-- store the *new* operator
+                isResultShown = true;                // next digit replaces
+                shouldResetDisplay = true;
+            }
+            updateDisplay();
+            return;
+        }
+
+        // no new digits yet: just ipdate operator
         currentOperator = op;
-
-        // Reset flag so the next digit click builds a new number
-        isResultShown = false;
-
-        console.log("firstOperand:", firstOperand, "operator:", currentOperator);
+        shouldResetDisplay = true; // <-- key: next digit replaces display
     });
 });
+
+// --- Equals button ---
+
+equalsButton.addEventListener("click", () => {
+    // Only run if we have enough info to compute
+    if (firstOperand !== null && currentOperator != null) {
+        const secondOperand = Number(displayValue);
+        const result = operate(currentOperator, firstOperand, secondOperand);
+
+        if (result === "ERR") {
+            // Handle divide by zero
+            displayValue = "Nope 🤨";
+            firstOperand = null;
+            currentOperator = null;
+        } else {
+            // Normal result
+            displayValue = formatNumber(result);    // <-- use formatter
+            firstOperand = result;  // carry forward result
+            currentOperator = null; // clear operator
+            isResultShown = true;   // next digit replaces
+            shouldResetDisplay = true;
+        }
+    
+        updateDisplay();
+    }
+});
+
+updateDisplay()
