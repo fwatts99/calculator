@@ -1,3 +1,19 @@
+// --- State ---
+
+let firstOperand = null;
+let currentOperator = null; // '+', '-', '*', '/'
+let secondOperand = null;
+
+let displayValue = '0';
+let isResultShown = false;
+
+//---- Dom cache ----
+
+const display = document.querySelector('.display');
+
+
+// --- Basic Math Operations ---
+
 const add = (a, b) => a + b;
 
 const subtract = (a, b) => a - b;
@@ -9,13 +25,7 @@ const divide = (a, b) => {
   return a / b;
 };
 
-//----
-
-let firstOperand = null;
-let currentOperator = null; // '+', '-', '*', '/'
-let secondOperand = null;
-
-//---
+//---- Basic operation function
 
 const operate = (operator, a, b) => {
   switch (operator) {
@@ -33,3 +43,12 @@ const operate = (operator, a, b) => {
       return 'ERR_OP'; // Error: Unknown operator
   }
 };
+
+// --- Display updater ---
+
+function updateDisplay() {
+    // Fallback if something weird passes in (e.g. undefined)
+    display.textContent = String(displayValue);
+}
+
+updateDisplay();
