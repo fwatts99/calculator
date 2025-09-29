@@ -12,6 +12,7 @@ let isResultShown = false;
 const display = document.querySelector('.display');
 const digitButtons = document.querySelectorAll('.digit');
 const clearButton = document.querySelector(".clear");
+const operatorButtons = document.querySelectorAll(".operator");
 
 
 // --- Basic Math Operations ---
@@ -74,7 +75,7 @@ digitButtons.forEach((btn) => {
     });
 });
 
-// -- Clear button
+// --- Clear button ---
 
 clearButton.addEventListener("click", () => {
     // Reset all state
@@ -85,4 +86,25 @@ clearButton.addEventListener("click", () => {
 
     // Update screen
     updateDisplay();
+});
+
+// --- Operator buttons ---
+
+operatorButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const op = btn.dataset.op ?? btn.textContent.trim();
+
+        if (firstOperand === null) {
+            // Store the first number
+            firstOperand = Number(displayValue);
+        }
+
+        // Save the chosen operator
+        currentOperator = op;
+
+        // Reset flag so the next digit click builds a new number
+        isResultShown = false;
+
+        console.log("firstOperand:", firstOperand, "operator:", currentOperator);
+    });
 });
