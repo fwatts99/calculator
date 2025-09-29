@@ -75,3 +75,19 @@ button:focus-visible {
 .zero {
     grid-column: span 2;
 }
+
+/* Make C span 3 columns on the first row */
+.clear {
+    grid-column: span 3;
+}
+
+/* Make = span 2 columns */
+.equals {
+    grid-column: span 2;
+}
+
+/* Gentle hover feedback */
+button:hover {
+    filter: brightness(1.1);
+}
+
