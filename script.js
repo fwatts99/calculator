@@ -10,6 +10,7 @@ let isResultShown = false;
 //---- Dom cache ----
 
 const display = document.querySelector('.display');
+const digitButtons = document.querySelectorAll('.digit');
 
 
 // --- Basic Math Operations ---
@@ -51,4 +52,25 @@ function updateDisplay() {
     display.textContent = String(displayValue);
 }
 
-updateDisplay();
+// --- Digit buttons, build the current number ---
+
+digitButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const digit = btn.dataset.digit ?? btn.textContent.trim();
+
+        if (isResultShown) {
+            // Start new calculation after result is shown
+            displayValue = digit;
+            isResultShown = false;
+        } else if (displayValue === '0') {
+            // Replace initial zero
+            displayValue = digit;
+        } else {
+            // Append digit
+            displayValue += digit;
+        }
+
+        updateDisplay();
+    });
+});
+
