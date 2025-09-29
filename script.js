@@ -11,6 +11,7 @@ let isResultShown = false;
 
 const display = document.querySelector('.display');
 const digitButtons = document.querySelectorAll('.digit');
+const clearButton = document.querySelector(".clear");
 
 
 // --- Basic Math Operations ---
@@ -53,7 +54,6 @@ function updateDisplay() {
 }
 
 // --- Digit buttons, build the current number ---
-
 digitButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
         const digit = btn.dataset.digit ?? btn.textContent.trim();
@@ -74,3 +74,15 @@ digitButtons.forEach((btn) => {
     });
 });
 
+// -- Clear button
+
+clearButton.addEventListener("click", () => {
+    // Reset all state
+    displayValue = "0";
+    firstOperand = null;
+    currentOperator = null;
+    isResultShown = false;
+
+    // Update screen
+    updateDisplay();
+});
