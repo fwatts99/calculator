@@ -16,6 +16,8 @@ const digitButtons = document.querySelectorAll('.digit');
 const clearButton = document.querySelector(".clear");
 const operatorButtons = document.querySelectorAll(".operator");
 const equalsButton = document.querySelector(".equals");
+const dotButton = document.querySelector(".dot")
+const backspaceButton = document.querySelector(".backspace")
 
 
 // --- Basic Math Operations ---
@@ -185,5 +187,48 @@ equalsButton.addEventListener("click", () => {
         updateDisplay();
     }
 });
+
+
+// --- Dot botton ---
+
+dotButton.addEventListener("click", () => {
+    if (isResultShown || shouldResetDisplay) {
+        // start with fresh "0."
+        displayValue = "0.";
+        isResultShown = false;
+        shouldResetDisplay = false;
+    } else if (!displayValue.includes(".")) {
+        // only add if not already present
+        displayValue += "."
+    }
+    updateDisplay();
+});
+
+
+// --- Backspace button ---
+
+backspaceButton.addEventListener("click", () => {
+    if (isResultShown) {
+        // if showing a result, reset to "0"
+        displayValue = "0"
+        isResultShown= false;
+        shouldResetDisplay = false;
+    } else if (displayValue.length > 1) {
+        // chop off last character
+        displayValue = displayValue.slice(0, -1);
+    } else {
+        // if only one digit left, go back to "0"
+        displayValue = "0"
+    }
+    updateDisplay();
+});
+
+
+
+
+
+
+
+
 
 updateDisplay()
